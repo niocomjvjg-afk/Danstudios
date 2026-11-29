@@ -1,32 +1,3 @@
 {
-  "projects": [
-    {
-      "id": "proj_1795955806816",
-      "name": "ApkTrial",
-      "category": "Инструменты",
-      "version": "v1.0",
-      "status": "релиз",
-      "iconUrl": "https://raw.githubusercontent.com/niocomjvjg-afk/Danstudios/main/releases/proj_1795955806816/v1.0/media/icon.jpg",
-      "screenshots": [],
-      "fileName": "ApkTrial.apk",
-      "fileUrl": "https://raw.githubusercontent.com/niocomjvjg-afk/Danstudios/main/releases/proj_1795955806816/v1.0/ApkTrial.apk",
-      "about": "ApkTrial сборка апк",
-      "whatsNew": [
-        "сборка апк"
-      ],
-      "releases": [
-        {
-          "version": "v1.0",
-          "status": "релиз",
-          "date": "2026-11-29",
-          "fileName": "ApkTrial.apk",
-          "fileUrl": "https://raw.githubusercontent.com/niocomjvjg-afk/Danstudios/main/releases/proj_1795955806816/v1.0/ApkTrial.apk",
-          "notes": [
-            "сборка апк"
-          ]
-        }
-      ],
-      "updated": "2026-11-29"
-    }
-  ]
+  "projects": []
 }
