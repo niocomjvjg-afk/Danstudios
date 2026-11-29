@@ -431,7 +431,7 @@
                 }
 
                 appListEl.innerHTML = filtered.map(app => {
-                    const iconHtml = app.iconUrl ? '<img src="' + app.iconUrl + '" alt="' + app.name + '">' : '<span>Фото</span>';
+                    const iconHtml = '<img src="' + (app.iconUrl || 'app_icon.png') + '" alt="' + app.name + '">';
                     return '<div class="app-item" data-id="' + app.id + '">' +
                         '<div class="app-icon">' + iconHtml + '</div>' +
                         '<div class="app-info">' +
@@ -447,7 +447,7 @@
                 const app = apps.find(a => a.id === id);
                 if (!app) return;
 
-                const iconHtml = app.iconUrl ? '<img src="' + app.iconUrl + '" alt="' + app.name + '">' : '<span>Фото</span>';
+                const iconHtml = '<img src="' + (app.iconUrl || 'app_icon.png') + '" alt="' + app.name + '">';
                 const shots = (app.screenshots || []).filter(Boolean).slice(0, 3);
                 const shotsHtml = shots.length
                     ? shots.map(s => '<div class="shot"><img src="' + s + '" alt="Скриншот"></div>').join('')

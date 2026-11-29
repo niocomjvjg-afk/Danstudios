@@ -1,0 +1,1317 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DanStudios — Панель</title>
+    <style>
+        :root {
+            --bg: #121212;
+            --surface: #1e1e1e;
+            --surface-hover: #262729;
+            --text: #e8eaed;
+            --text-secondary: #9aa0a6;
+            --accent: #01875f;
+            --accent-hover: #00a173;
+            --danger: #d93025;
+            --border: #2f3033;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.5;
+            padding: 16px;
+        }
+        .container { max-width: 760px; margin: 0 auto; }
+
+        .top-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            margin-bottom: 14px;
+            flex-wrap: wrap;
+        }
+        .brand-title { font-size: 1.45rem; font-weight: 700; }
+        .btn {
+            background: var(--accent);
+            color: #fff;
+            border: none;
+            border-radius: 20px;
+            padding: 10px 16px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            text-decoration: none;
+        }
+        .btn:hover { background: var(--accent-hover); }
+        .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+        .btn-secondary { background: #2c2e31; color: var(--text); }
+        .btn-secondary:hover { background: #383a3e; }
+        .btn-danger {
+            background: rgba(217, 48, 37, 0.18);
+            color: #f28b82;
+            border: 1px solid rgba(217, 48, 37, 0.4);
+        }
+        .btn-sm { padding: 7px 13px; font-size: 0.82rem; }
+
+        .search-bar { position: relative; margin-bottom: 14px; }
+        .search-input {
+            width: 100%;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 26px;
+            padding: 12px 42px 12px 18px;
+            color: var(--text);
+            font-size: 0.95rem;
+            outline: none;
+        }
+        .search-input::-webkit-search-cancel-button { -webkit-appearance: none; appearance: none; }
+        .search-input:focus { border-color: var(--accent-hover); }
+        .clear-search {
+            position: absolute;
+            right: 14px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: none;
+            border: none;
+            color: var(--text-secondary);
+            font-size: 1.25rem;
+            cursor: pointer;
+            display: none;
+            padding: 4px;
+        }
+        .clear-search.visible { display: block; }
+
+        .project-list { display: flex; flex-direction: column; gap: 10px; }
+        .project-item {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 13px;
+            cursor: pointer;
+        }
+        .project-item:hover { background: var(--surface-hover); }
+        .app-icon {
+            width: 56px;
+            height: 56px;
+            border-radius: 14px;
+            background: #282a2d;
+            border: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            flex-shrink: 0;
+            color: var(--text-secondary);
+            font-size: 0.72rem;
+            text-align: center;
+        }
+        .app-icon img { width: 100%; height: 100%; object-fit: cover; display: block; }
+        .app-info { flex: 1; min-width: 0; }
+        .app-name {
+            font-size: 1.02rem;
+            font-weight: 600;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .app-meta { font-size: 0.82rem; color: var(--text-secondary); }
+        .ver-badge {
+            background: rgba(1, 135, 95, 0.2);
+            color: #4dd0a7;
+            padding: 4px 10px;
+            border-radius: 12px;
+            font-size: 0.78rem;
+            font-weight: 600;
+            flex-shrink: 0;
+        }
+
+        .card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 16px;
+            margin-bottom: 14px;
+        }
+        .card h2 { font-size: 1.12rem; margin-bottom: 12px; }
+        .card h3 { font-size: 1rem; margin-bottom: 10px; }
+        .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+        @media (max-width: 560px) { .form-grid { grid-template-columns: 1fr; } }
+        .form-group { display: flex; flex-direction: column; gap: 5px; }
+        .form-group.full { grid-column: 1 / -1; }
+        label { font-size: 0.82rem; color: var(--text-secondary); }
+        input[type="text"], select, textarea {
+            background: #141414;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 10px 12px;
+            color: var(--text);
+            font-size: 0.92rem;
+            font-family: inherit;
+            outline: none;
+            width: 100%;
+        }
+        input:focus, select:focus, textarea:focus { border-color: var(--accent-hover); }
+        textarea { resize: vertical; min-height: 76px; }
+        .btn-row { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 14px; }
+
+        .icon-picker-box {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            background: #141414;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 12px;
+        }
+        .icon-preview {
+            width: 64px;
+            height: 64px;
+            border-radius: 16px;
+            background: #282a2d;
+            border: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            flex-shrink: 0;
+            color: var(--text-secondary);
+            font-size: 0.72rem;
+            text-align: center;
+        }
+        .icon-preview img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+        .shots-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin-top: 10px;
+        }
+        .shot-box {
+            position: relative;
+            height: 165px;
+            background: #141414;
+            border: 1px dashed #3c4043;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            color: var(--text-secondary);
+            font-size: 0.78rem;
+            text-align: center;
+            padding: 8px;
+        }
+        .shot-box.filled { border-style: solid; border-color: var(--border); padding: 0; }
+        .shot-box img { width: 100%; height: 100%; object-fit: cover; display: block; }
+        .remove-shot {
+            position: absolute;
+            top: 6px;
+            right: 6px;
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            border: none;
+            background: rgba(0, 0, 0, 0.75);
+            color: #fff;
+            cursor: pointer;
+        }
+
+        .file-box {
+            background: #141414;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        .file-name { font-size: 0.85rem; color: var(--text-secondary); word-break: break-all; }
+
+        .detail-header { display: flex; align-items: center; gap: 14px; margin-bottom: 14px; }
+        .shots-view { display: flex; gap: 10px; overflow-x: auto; margin-bottom: 14px; }
+        .shot-view-item {
+            min-width: 140px;
+            height: 230px;
+            border-radius: 12px;
+            overflow: hidden;
+            border: 1px solid var(--border);
+            background: #141414;
+            flex-shrink: 0;
+        }
+        .shot-view-item img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+        .release-item {
+            background: #141414;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 10px 12px;
+            margin-bottom: 8px;
+            font-size: 0.86rem;
+        }
+        .release-item:last-child { margin-bottom: 0; }
+        .release-top { display: flex; justify-content: space-between; font-weight: 600; margin-bottom: 4px; }
+        .release-sub { color: var(--text-secondary); font-size: 0.82rem; }
+
+        .status-line {
+            margin-top: 10px;
+            font-size: 0.83rem;
+            color: var(--text-secondary);
+            word-break: break-word;
+        }
+        .empty-state {
+            text-align: center;
+            padding: 36px 16px;
+            color: var(--text-secondary);
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+        }
+        .hidden { display: none !important; }
+        .toast {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #2c2e31;
+            color: #fff;
+            border: 1px solid var(--accent-hover);
+            padding: 10px 18px;
+            border-radius: 20px;
+            font-size: 0.88rem;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.2s;
+            z-index: 200;
+        }
+        .toast.show { opacity: 1; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div id="view-home">
+            <div class="top-bar">
+                <div class="brand-title">DanStudios</div>
+                <button type="button" class="btn" id="open-add-btn">Добавить проект</button>
+            </div>
+
+            <div class="search-bar">
+                <input type="text" id="search-input" class="search-input" placeholder="Поиск проектов..." autocomplete="off">
+                <button type="button" id="clear-search-btn" class="clear-search" title="Очистить">&times;</button>
+            </div>
+
+            <div class="project-list" id="projects-list"></div>
+            <div class="status-line" id="sync-status">Инициализация...</div>
+        </div>
+
+        <div id="view-form" class="hidden">
+            <div style="margin-bottom:12px;">
+                <button type="button" class="btn btn-secondary btn-sm" id="back-from-form-btn">&larr; Главное меню</button>
+            </div>
+
+            <div class="card">
+                <h2 id="form-title">Добавить проект</h2>
+                <form id="project-form" novalidate>
+                    <input type="hidden" id="edit-id">
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label for="p-name">Название *</label>
+                            <input type="text" id="p-name" placeholder="Название проекта">
+                        </div>
+                        <div class="form-group">
+                            <label for="p-category">Категория *</label>
+                            <select id="p-category">
+                                <option value="Инструменты">Инструменты</option>
+                                <option value="Модификации">Модификации</option>
+                                <option value="Утилиты">Утилиты</option>
+                                <option value="Игры и форки">Игры и форки</option>
+                                <option value="Текстуры и шейдеры">Текстуры и шейдеры</option>
+                                <option value="Клиенты и лаунчеры">Клиенты и лаунчеры</option>
+                                <option value="Оптимизация">Оптимизация</option>
+                                <option value="Скрипты и плагины">Скрипты и плагины</option>
+                                <option value="Другое">Другое</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="p-version">Версия</label>
+                            <input type="text" id="p-version" placeholder="v1.0">
+                        </div>
+                        <div class="form-group">
+                            <label for="p-status">Статус</label>
+                            <input type="text" id="p-status" placeholder="Релиз / В разработке">
+                        </div>
+
+                        <div class="form-group full">
+                            <label>Фото иконки проекта</label>
+                            <div class="icon-picker-box">
+                                <div class="icon-preview" id="icon-preview">Нет фото</div>
+                                <div>
+                                    <input type="file" id="icon-input" accept="image/*" class="hidden">
+                                    <div class="btn-row" style="margin:0;">
+                                        <button type="button" class="btn btn-sm" id="pick-icon-btn">Выбрать фото</button>
+                                        <button type="button" class="btn btn-secondary btn-sm" id="clear-icon-btn">Убрать</button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="form-group full">
+                            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+                                <label style="margin:0;">Скриншоты (максимум 3)</label>
+                                <div style="display:flex; gap:8px;">
+                                    <input type="file" id="shots-input" accept="image/*" multiple class="hidden">
+                                    <button type="button" class="btn btn-sm" id="pick-shots-btn">Добавить фото</button>
+                                    <button type="button" class="btn btn-secondary btn-sm" id="clear-shots-btn">Очистить</button>
+                                </div>
+                            </div>
+                            <div class="shots-grid" id="shots-grid"></div>
+                        </div>
+
+                        <div class="form-group full">
+                            <label>Файл проекта (добавляется напрямую через клиент)</label>
+                            <div class="file-box">
+                                <span class="file-name" id="project-file-label">Файл не выбран</span>
+                                <input type="file" id="project-file-input" class="hidden">
+                                <button type="button" class="btn btn-secondary btn-sm" id="pick-project-file-btn">Выбрать файл</button>
+                            </div>
+                        </div>
+
+                        <div class="form-group full">
+                            <label for="p-about">Описание *</label>
+                            <textarea id="p-about" placeholder="Описание проекта..."></textarea>
+                        </div>
+                        <div class="form-group full">
+                            <label for="p-news">Что нового (каждый пункт с новой строки)</label>
+                            <textarea id="p-news" placeholder="Первый релиз"></textarea>
+                        </div>
+                    </div>
+
+                    <div class="btn-row">
+                        <button type="button" class="btn" id="submit-project-btn">Добавить</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <div id="view-detail" class="hidden">
+            <div style="margin-bottom:12px;">
+                <button type="button" class="btn btn-secondary btn-sm" id="back-from-detail-btn">&larr; Главное меню</button>
+            </div>
+
+            <div class="card" id="detail-card"></div>
+
+            <div class="card">
+                <h3>Добавить новую версию (с файлом)</h3>
+                <form id="version-form" novalidate>
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label for="v-version">Новая версия *</label>
+                            <input type="text" id="v-version" placeholder="Например: 1.2">
+                        </div>
+                        <div class="form-group">
+                            <label for="v-status">Статус</label>
+                            <input type="text" id="v-status" placeholder="Релиз">
+                        </div>
+                        <div class="form-group full">
+                            <label>Файл новой версии *</label>
+                            <div class="file-box">
+                                <span class="file-name" id="version-file-label">Выбери файл версии</span>
+                                <input type="file" id="version-file-input" class="hidden">
+                                <button type="button" class="btn btn-secondary btn-sm" id="pick-version-file-btn">Выбрать файл</button>
+                            </div>
+                        </div>
+                        <div class="form-group full">
+                            <label for="v-notes">Что нового в этой версии</label>
+                            <textarea id="v-notes" placeholder="Изменения в версии..."></textarea>
+                        </div>
+                    </div>
+                    <div class="btn-row">
+                        <button type="button" class="btn" id="submit-version-btn">Добавить версию</button>
+                    </div>
+                </form>
+            </div>
+
+            <div class="card">
+                <h3>Версии и файлы</h3>
+                <div id="releases-list"></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="toast" id="toast">Готово</div>
+
+    <script src="github-config.js"></script>
+    <script>
+        const GH_OWNER = 'niocomjvjg-afk';
+        const GH_REPO = 'Danstudios';
+        const GH_BRANCH = 'main';
+        const GH_SITE_PATH = 'index.html';
+        const GH_CATALOG_PATH = 'data/catalog.json';
+        const GH_FILES_DIR = 'releases';
+        // Never commit a GitHub token. Set window.DANSTUDIOS_GITHUB_TOKEN in github-config.js or localStorage.
+        const GH_TOKEN = window.DANSTUDIOS_GITHUB_TOKEN || localStorage.getItem('danstudios_github_token') || '';
+
+        const STORAGE_KEY = 'danstudios_clean_projects_v2';
+
+        const CATEGORIES = [
+            'Инструменты', 'Модификации', 'Утилиты', 'Игры и форки',
+            'Текстуры и шейдеры', 'Клиенты и лаунчеры', 'Оптимизация',
+            'Скрипты и плагины', 'Другое'
+        ];
+
+        const initialProjects = [
+            {
+                id: 'apktrial',
+                name: 'ApkTrial',
+                category: 'Инструменты',
+                version: '1.1',
+                status: 'В разработке',
+                iconUrl: '',
+                screenshots: [],
+                fileName: '',
+                fileUrl: '',
+                about: 'Инструмент для сборки, разбора и модификации APK-пакетов.',
+                whatsNew: ['Подготовка релиза 1.1.'],
+                releases: [{ version: '1.1', status: 'В разработке', date: '2026-11-29', fileName: '', fileUrl: '', notes: ['Подготовка релиза 1.1.'] }],
+                updated: '2026-11-29'
+            },
+            {
+                id: 'bedrock-fork',
+                name: 'Форк Minecraft Bedrock',
+                category: 'Игры и форки',
+                version: 'Dev',
+                status: 'В процессе',
+                iconUrl: '',
+                screenshots: [],
+                fileName: '',
+                fileUrl: '',
+                about: 'Кастомный форк Minecraft Bedrock с упором на оптимизацию и стабильность.',
+                whatsNew: ['Работа над сборкой.'],
+                releases: [{ version: 'Dev', status: 'В процессе', date: '2026-11-29', fileName: '', fileUrl: '', notes: ['Работа над сборкой.'] }],
+                updated: '2026-11-29'
+            },
+            {
+                id: 'modscrafttrial',
+                name: 'ModsCraftTrial',
+                category: 'Утилиты',
+                version: 'Архив',
+                status: 'На паузе',
+                iconUrl: '',
+                screenshots: [],
+                fileName: '',
+                fileUrl: '',
+                about: 'Утилита для работы с модами и ресурсами.',
+                whatsNew: ['На паузе.'],
+                releases: [{ version: 'Архив', status: 'На паузе', date: '2026-11-29', fileName: '', fileUrl: '', notes: ['На паузе.'] }],
+                updated: '2026-11-29'
+            }
+        ];
+
+        function setStatus(msg) {
+            const el = document.getElementById('sync-status');
+            if (el) el.textContent = msg;
+        }
+
+        function showToast(msg) {
+            const t = document.getElementById('toast');
+            t.textContent = msg;
+            t.classList.add('show');
+            setTimeout(() => t.classList.remove('show'), 2200);
+        }
+
+        function loadLocalProjects() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                return raw ? JSON.parse(raw) : JSON.parse(JSON.stringify(initialProjects));
+            } catch (e) {
+                return JSON.parse(JSON.stringify(initialProjects));
+            }
+        }
+
+        function saveLocalProjects() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(projects));
+            } catch (e) {}
+        }
+
+        let projects = loadLocalProjects();
+        let currentId = null;
+        let iconDataUrl = '';
+        let shotsDataUrls = [];
+        let pendingProjectFile = null;
+        let pendingVersionFile = null;
+        let isSubmittingProject = false;
+        let isSubmittingVersion = false;
+
+        function setView(name) {
+            document.getElementById('view-home').classList.toggle('hidden', name !== 'home');
+            document.getElementById('view-form').classList.toggle('hidden', name !== 'form');
+            document.getElementById('view-detail').classList.toggle('hidden', name !== 'detail');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function renderProjectsList() {
+            const listEl = document.getElementById('projects-list');
+            const q = document.getElementById('search-input').value.trim().toLowerCase();
+
+            const filtered = projects.filter(p => {
+                if (!q) return true;
+                const nameMatch = (p.name || '').toLowerCase().startsWith(q) ||
+                    (p.name || '').toLowerCase().split(/\s+/).some(w => w.startsWith(q));
+                const catMatch = (p.category || '').toLowerCase().includes(q);
+                return nameMatch || catMatch;
+            });
+
+            if (filtered.length === 0) {
+                listEl.innerHTML = '<div class="empty-state">Ничего не найдено</div>';
+                return;
+            }
+
+            listEl.innerHTML = filtered.map(p => {
+                const iconHtml = '<img src="' + (p.iconUrl || 'app_icon.png') + '" alt="' + p.name + '">';
+                return (
+                    '<div class="project-item" data-id="' + p.id + '">' +
+                        '<div class="app-icon">' + iconHtml + '</div>' +
+                        '<div class="app-info">' +
+                            '<div class="app-name">' + p.name + '</div>' +
+                            '<div class="app-meta">' + p.category + ' • ' + p.status + '</div>' +
+                        '</div>' +
+                        '<span class="ver-badge">' + p.version + '</span>' +
+                    '</div>'
+                );
+            }).join('');
+        }
+
+        function readFileDataUrl(file) {
+            return new Promise((resolve, reject) => {
+                const r = new FileReader();
+                r.onload = () => resolve(String(r.result || ''));
+                r.onerror = () => reject(new Error('Не удалось прочитать изображение'));
+                r.readAsDataURL(file);
+            });
+        }
+
+        // Сжимаем большие фото через canvas, чтобы WebView / GitHub не падали на тяжёлых картинках
+        async function compressImageFile(file, maxWidth = 1080, quality = 0.82) {
+            const rawUrl = await readFileDataUrl(file);
+            if (!rawUrl.startsWith('data:image/')) return rawUrl;
+
+            return new Promise(resolve => {
+                const img = new Image();
+                img.onload = () => {
+                    let w = img.width || maxWidth;
+                    let h = img.height || maxWidth;
+                    if (w > maxWidth) {
+                        h = Math.round((h * maxWidth) / w);
+                        w = maxWidth;
+                    }
+                    const canvas = document.createElement('canvas');
+                    canvas.width = w;
+                    canvas.height = h;
+                    const ctx = canvas.getContext('2d');
+                    if (!ctx) {
+                        resolve(rawUrl);
+                        return;
+                    }
+                    ctx.drawImage(img, 0, 0, w, h);
+                    try {
+                        const out = canvas.toDataURL('image/jpeg', quality);
+                        resolve(out || rawUrl);
+                    } catch (e) {
+                        resolve(rawUrl);
+                    }
+                };
+                img.onerror = () => resolve(rawUrl);
+                img.src = rawUrl;
+            });
+        }
+
+        function dataUrlToParts(dataUrl) {
+            const match = String(dataUrl || '').match(/^data:([^;,]+)?(?:;[^,]*)?,(.*)$/s);
+            if (!match) return null;
+            return { mime: match[1] || 'application/octet-stream', base64: match[2] || '' };
+        }
+
+        async function uploadImageDataUrl(dataUrl, repoPath, message) {
+            if (!dataUrl) return '';
+            if (!dataUrl.startsWith('data:')) return dataUrl;
+            const parts = dataUrlToParts(dataUrl);
+            if (!parts || !parts.base64) return '';
+            await ghPutFile(repoPath, parts.base64, message);
+            return 'https://raw.githubusercontent.com/' + GH_OWNER + '/' + GH_REPO + '/' + GH_BRANCH + '/' + repoPath;
+        }
+
+        function readFileBase64(file) {
+            return new Promise((resolve, reject) => {
+                const r = new FileReader();
+                r.onload = () => {
+                    const res = String(r.result || '');
+                    const idx = res.indexOf(',');
+                    resolve(idx >= 0 ? res.slice(idx + 1) : '');
+                };
+                r.onerror = () => reject(new Error('Не удалось прочитать файл'));
+                r.readAsDataURL(file);
+            });
+        }
+
+        function utf8ToBase64(str) {
+            const bytes = new TextEncoder().encode(str);
+            let bin = '';
+            for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+            return btoa(bin);
+        }
+
+        function base64ToUtf8(b64) {
+            const bin = atob(b64.replace(/\n/g, ''));
+            const bytes = new Uint8Array(bin.length);
+            for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+            return new TextDecoder().decode(bytes);
+        }
+
+        async function ghPutFile(repoPath, base64Content, message) {
+            if (!GH_TOKEN) throw new Error('Не настроен GitHub token. Добавьте его в github-config.js');
+            const url = 'https://api.github.com/repos/' + GH_OWNER + '/' + GH_REPO + '/contents/' +
+                repoPath.split('/').map(encodeURIComponent).join('/');
+            const headers = {
+                'Authorization': 'Bearer ' + GH_TOKEN,
+                'Accept': 'application/vnd.github+json',
+                'Content-Type': 'application/json'
+            };
+
+            let sha = null;
+            try {
+                const getRes = await fetch(url + '?ref=' + encodeURIComponent(GH_BRANCH), { headers });
+                if (getRes.ok) {
+                    const getData = await getRes.json();
+                    sha = getData.sha || null;
+                }
+            } catch (e) {}
+
+            const payload = {
+                message,
+                content: base64Content,
+                branch: GH_BRANCH
+            };
+            if (sha) payload.sha = sha;
+
+            const putRes = await fetch(url, {
+                method: 'PUT',
+                headers,
+                body: JSON.stringify(payload)
+            });
+            if (!putRes.ok) {
+                const errJson = await putRes.json().catch(() => ({}));
+                throw new Error(errJson.message || ('GitHub HTTP ' + putRes.status));
+            }
+            return putRes.json();
+        }
+
+        function buildPublicIndexHtml(list) {
+            const catsJson = JSON.stringify(CATEGORIES);
+            const appsJson = JSON.stringify(list);
+            return `<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DanStudios</title>
+    <style>
+        :root {
+            --bg: #121212; --surface: #1e1e1e; --surface-hover: #262729;
+            --text: #e8eaed; --text-secondary: #9aa0a6;
+            --accent: #01875f; --accent-hover: #00a173; --border: #2f3033;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--text); line-height: 1.5; padding: 16px; }
+        .container { max-width: 760px; margin: 0 auto; }
+        header { padding: 16px 0 20px; border-bottom: 1px solid var(--border); margin-bottom: 20px; }
+        header h1 { font-size: 1.6rem; font-weight: 700; margin-bottom: 4px; }
+        header p { color: var(--text-secondary); font-size: 0.9rem; }
+        .search-bar { position: relative; margin-bottom: 14px; }
+        .search-input { width: 100%; background: var(--surface); border: 1px solid var(--border); border-radius: 26px; padding: 12px 42px 12px 18px; color: var(--text); font-size: 0.95rem; outline: none; }
+        .search-input::-webkit-search-cancel-button { -webkit-appearance: none; appearance: none; }
+        .search-input:focus { border-color: var(--accent-hover); }
+        .clear-search { position: absolute; right: 14px; top: 50%; transform: translateY(-50%); background: none; border: none; color: var(--text-secondary); font-size: 1.2rem; cursor: pointer; display: none; padding: 4px; }
+        .clear-search.visible { display: block; }
+        .chips-row { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 8px; margin-bottom: 12px; scrollbar-width: none; }
+        .chips-row::-webkit-scrollbar { display: none; }
+        .chip { background: var(--surface); border: 1px solid var(--border); color: var(--text-secondary); border-radius: 18px; padding: 6px 14px; font-size: 0.84rem; font-weight: 500; cursor: pointer; white-space: nowrap; }
+        .chip.active { background: rgba(1, 135, 95, 0.2); border-color: var(--accent-hover); color: #4dd0a7; }
+        .results-count { font-size: 0.85rem; color: var(--text-secondary); margin-bottom: 12px; }
+        .app-list { display: flex; flex-direction: column; gap: 12px; }
+        .app-item { display: flex; align-items: center; gap: 14px; background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 14px; cursor: pointer; }
+        .app-item:hover { background: var(--surface-hover); }
+        .app-icon { width: 58px; height: 58px; border-radius: 14px; background: #282a2d; display: flex; align-items: center; justify-content: center; overflow: hidden; flex-shrink: 0; border: 1px solid var(--border); color: var(--text-secondary); font-size: 0.72rem; }
+        .app-icon img { width: 100%; height: 100%; object-fit: cover; display: block; }
+        .app-info { flex: 1; min-width: 0; }
+        .app-name { font-size: 1.05rem; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .app-meta { font-size: 0.8rem; color: var(--text-secondary); }
+        .empty-state { text-align: center; padding: 40px 16px; color: var(--text-secondary); background: var(--surface); border: 1px solid var(--border); border-radius: 14px; }
+        .hidden { display: none !important; }
+        .back-btn { background: none; border: none; color: var(--text); font-size: 0.95rem; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; padding: 6px 0; margin-bottom: 16px; }
+        .store-header { display: flex; gap: 18px; align-items: flex-start; margin-bottom: 20px; }
+        .store-icon { width: 76px; height: 76px; border-radius: 18px; background: #282a2d; display: flex; align-items: center; justify-content: center; overflow: hidden; border: 1px solid var(--border); flex-shrink: 0; color: var(--text-secondary); font-size: 0.75rem; }
+        .store-icon img { width: 100%; height: 100%; object-fit: cover; display: block; }
+        .store-title-box h2 { font-size: 1.45rem; line-height: 1.25; margin-bottom: 4px; }
+        .store-sub { color: var(--text-secondary); font-size: 0.85rem; }
+        .install-block { margin-bottom: 20px; }
+        .btn-install-full { display: block; width: 100%; background: var(--accent); color: #fff; text-align: center; padding: 12px; border-radius: 24px; font-size: 0.98rem; font-weight: 600; text-decoration: none; border: none; }
+        .btn-disabled { background: #2c2e31; color: var(--text-secondary); }
+        .screenshots { display: flex; gap: 12px; overflow-x: auto; padding-bottom: 8px; margin-bottom: 22px; }
+        .shot { min-width: 150px; height: 250px; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; display: flex; align-items: center; justify-content: center; color: var(--text-secondary); font-size: 0.8rem; text-align: center; padding: 10px; flex-shrink: 0; overflow: hidden; }
+        .shot img { width: 100%; height: 100%; object-fit: cover; display: block; }
+        .store-section { margin-bottom: 20px; }
+        .store-section h3 { font-size: 1.05rem; margin-bottom: 8px; }
+        .store-section p, .store-section li { color: var(--text-secondary); font-size: 0.92rem; }
+        .store-section ul { padding-left: 18px; margin-top: 6px; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header id="main-header">
+            <h1>DanStudios</h1>
+            <p>Каталог проектов</p>
+        </header>
+
+        <main id="store-home">
+            <div class="search-bar">
+                <input type="text" id="search-input" class="search-input" placeholder="Поиск проектов..." autocomplete="off">
+                <button type="button" id="clear-btn" class="clear-search" title="Очистить">&times;</button>
+            </div>
+            <div class="chips-row" id="category-chips"></div>
+            <div class="results-count" id="results-count">Найдено: ${list.length}</div>
+            <div class="app-list" id="app-list"></div>
+        </main>
+
+        <section id="app-page" class="hidden">
+            <button type="button" class="back-btn" id="back-btn">&larr; Назад</button>
+            <div id="app-page-content"></div>
+        </section>
+    </div>
+
+    <script>
+        const categories = ${catsJson};
+        const apps = ${appsJson};
+        let currentCategory = 'all';
+
+        const chipsContainer = document.getElementById('category-chips');
+        chipsContainer.innerHTML = '<button type="button" class="chip active" data-cat="all">Все</button>' +
+            categories.map(c => '<button type="button" class="chip" data-cat="' + c + '">' + c + '</button>').join('');
+
+        const searchInput = document.getElementById('search-input');
+        const clearBtn = document.getElementById('clear-btn');
+        const appListEl = document.getElementById('app-list');
+        const countEl = document.getElementById('results-count');
+
+        function handleSearch() {
+            clearBtn.classList.toggle('visible', searchInput.value.trim().length > 0);
+            renderList();
+        }
+        function clearSearch() {
+            searchInput.value = '';
+            clearBtn.classList.remove('visible');
+            renderList();
+        }
+        function setCategory(cat) {
+            currentCategory = cat;
+            document.querySelectorAll('.chip').forEach(c => c.classList.toggle('active', c.dataset.cat === cat));
+            renderList();
+        }
+        function renderList() {
+            const q = searchInput.value.trim().toLowerCase();
+            const filtered = apps.filter(app => {
+                if (currentCategory !== 'all' && app.category !== currentCategory) return false;
+                if (!q) return true;
+                return app.name.toLowerCase().startsWith(q) ||
+                    app.name.toLowerCase().split(/\\s+/).some(w => w.startsWith(q));
+            });
+            countEl.textContent = 'Найдено: ' + filtered.length;
+            if (filtered.length === 0) {
+                appListEl.innerHTML = '<div class="empty-state">Ничего не найдено</div>';
+                return;
+            }
+            appListEl.innerHTML = filtered.map(app => {
+                const iconHtml = '<img src="' + (app.iconUrl || 'app_icon.png') + '" alt="' + app.name + '">';
+                return '<div class="app-item" data-id="' + app.id + '">' +
+                    '<div class="app-icon">' + iconHtml + '</div>' +
+                    '<div class="app-info"><div class="app-name">' + app.name + '</div><div class="app-meta">' + app.category + ' • ' + app.version + '</div></div>' +
+                '</div>';
+            }).join('');
+        }
+        function openApp(id) {
+            const app = apps.find(a => a.id === id);
+            if (!app) return;
+            const iconHtml = '<img src="' + (app.iconUrl || 'app_icon.png') + '" alt="' + app.name + '">';
+            const shots = (app.screenshots || []).filter(Boolean).slice(0, 3);
+            const shotsHtml = shots.length
+                ? shots.map(s => '<div class="shot"><img src="' + s + '" alt="Скриншот"></div>').join('')
+                : '<div class="shot">Нет скриншотов</div>';
+            const newsHtml = (app.whatsNew || []).map(n => '<li>' + n + '</li>').join('');
+            const btnHtml = app.fileUrl
+                ? '<a href="' + app.fileUrl + '" class="btn-install-full" download="' + (app.fileName || '') + '">Скачать (' + app.version + ')</a>'
+                : '<button type="button" class="btn-install-full btn-disabled" disabled>Файл не загружен</button>';
+
+            document.getElementById('app-page-content').innerHTML =
+                '<div class="store-header"><div class="store-icon">' + iconHtml + '</div><div class="store-title-box"><h2>' + app.name + '</h2><div class="store-sub">' + app.category + ' • ' + app.version + ' • ' + app.status + '</div></div></div>' +
+                '<div class="install-block">' + btnHtml + '</div>' +
+                '<div class="screenshots">' + shotsHtml + '</div>' +
+                '<div class="store-section"><h3>Описание</h3><p>' + app.about + '</p></div>' +
+                '<div class="store-section"><h3>Что нового</h3><ul>' + newsHtml + '</ul></div>';
+
+            document.getElementById('main-header').classList.add('hidden');
+            document.getElementById('store-home').classList.add('hidden');
+            document.getElementById('app-page').classList.remove('hidden');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+        function goBack() {
+            document.getElementById('app-page').classList.add('hidden');
+            document.getElementById('main-header').classList.remove('hidden');
+            document.getElementById('store-home').classList.remove('hidden');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+        searchInput.addEventListener('input', handleSearch);
+        searchInput.addEventListener('keyup', handleSearch);
+        clearBtn.addEventListener('click', clearSearch);
+        chipsContainer.addEventListener('click', e => { const c = e.target.closest('.chip'); if (c) setCategory(c.dataset.cat); });
+        appListEl.addEventListener('click', e => { const it = e.target.closest('.app-item'); if (it) openApp(it.dataset.id); });
+        document.getElementById('back-btn').addEventListener('click', goBack);
+        renderList();
+    <\/script>
+</body>
+</html>`;
+        }
+
+        async function syncToGitHub() {
+            setStatus('Шаг 1/2: запись ' + GH_CATALOG_PATH + '...');
+            try {
+                const catalogJson = JSON.stringify({ projects }, null, 2);
+                await ghPutFile(GH_CATALOG_PATH, utf8ToBase64(catalogJson), 'Update catalog.json');
+                setStatus('Шаг 2/2: обновление ' + GH_SITE_PATH + '...');
+                await ghPutFile(GH_SITE_PATH, utf8ToBase64(buildPublicIndexHtml(projects)), 'Update index.html');
+                setStatus('Готово: ' + GH_CATALOG_PATH + ' и ' + GH_SITE_PATH + ' обновлены в ' + GH_OWNER + '/' + GH_REPO + ' (' + GH_BRANCH + ')');
+                showToast('Опубликовано на GitHub');
+            } catch (err) {
+                setStatus('Ошибка записи в GitHub: ' + err.message);
+                showToast('Ошибка GitHub');
+            }
+        }
+
+        async function pullFromGitHub() {
+            setStatus('Загрузка каталога из ' + GH_OWNER + '/' + GH_REPO + ' (' + GH_BRANCH + ':' + GH_CATALOG_PATH + ')...');
+            const url = 'https://api.github.com/repos/' + GH_OWNER + '/' + GH_REPO + '/contents/' + GH_CATALOG_PATH + '?ref=' + GH_BRANCH;
+            try {
+                const res = await fetch(url, {
+                    headers: {
+                        'Authorization': 'Bearer ' + GH_TOKEN,
+                        'Accept': 'application/vnd.github+json'
+                    }
+                });
+                if (!res.ok) {
+                    const errJson = await res.json().catch(() => ({}));
+                    setStatus('GitHub недоступен (' + res.status + (errJson.message ? ': ' + errJson.message : '') + '). Используется локальный кэш.');
+                    return;
+                }
+                const data = await res.json();
+                const parsed = JSON.parse(base64ToUtf8(data.content || ''));
+                if (Array.isArray(parsed.projects)) {
+                    projects = parsed.projects;
+                    saveLocalProjects();
+                    renderProjectsList();
+                    setStatus('Синхронизировано с GitHub: ' + GH_CATALOG_PATH + ' (' + projects.length + ' проектов)');
+                }
+            } catch (e) {
+                setStatus('Нет связи с GitHub (' + e.message + '). Используется локальный кэш.');
+            }
+        }
+
+        function renderIconPick() {
+            const el = document.getElementById('icon-preview');
+            el.innerHTML = iconDataUrl ? '<img src="' + iconDataUrl + '" alt="Иконка">' : 'Нет фото';
+        }
+
+        function renderShotsPick() {
+            const grid = document.getElementById('shots-grid');
+            const out = [];
+            for (let i = 0; i < 3; i++) {
+                if (shotsDataUrls[i]) {
+                    out.push(
+                        '<div class="shot-box filled">' +
+                            '<img src="' + shotsDataUrls[i] + '" alt="Скриншот ' + (i + 1) + '">' +
+                            '<button type="button" class="remove-shot" data-idx="' + i + '">&times;</button>' +
+                        '</div>'
+                    );
+                } else {
+                    out.push('<div class="shot-box">Слот ' + (i + 1) + '<br>(пусто)</div>');
+                }
+            }
+            grid.innerHTML = out.join('');
+        }
+
+        function openForm(editProj = null) {
+            document.getElementById('project-form').reset();
+            pendingProjectFile = null;
+            document.getElementById('project-file-label').textContent = 'Файл не выбран';
+
+            if (editProj) {
+                document.getElementById('edit-id').value = editProj.id;
+                document.getElementById('p-name').value = editProj.name;
+                document.getElementById('p-category').value = CATEGORIES.includes(editProj.category) ? editProj.category : 'Другое';
+                document.getElementById('p-version').value = editProj.version;
+                document.getElementById('p-status').value = editProj.status;
+                document.getElementById('p-about').value = editProj.about;
+                document.getElementById('p-news').value = (editProj.whatsNew || []).join('\n');
+                iconDataUrl = editProj.iconUrl || '';
+                shotsDataUrls = (editProj.screenshots || []).slice(0, 3);
+                if (editProj.fileName) {
+                    document.getElementById('project-file-label').textContent = editProj.fileName;
+                }
+                document.getElementById('form-title').textContent = 'Редактировать проект';
+                document.getElementById('submit-project-btn').textContent = 'Сохранить';
+            } else {
+                document.getElementById('edit-id').value = '';
+                iconDataUrl = '';
+                shotsDataUrls = [];
+                document.getElementById('form-title').textContent = 'Добавить проект';
+                document.getElementById('submit-project-btn').textContent = 'Добавить';
+            }
+
+            renderIconPick();
+            renderShotsPick();
+            setView('form');
+        }
+
+        function openDetail(id) {
+            const p = projects.find(item => item.id === id);
+            if (!p) return;
+            currentId = id;
+            pendingVersionFile = null;
+            document.getElementById('version-file-label').textContent = 'Выбери файл версии';
+
+            const iconHtml = '<img src="' + (p.iconUrl || 'app_icon.png') + '" alt="' + p.name + '">';
+            const shots = (p.screenshots || []).filter(Boolean).slice(0, 3);
+            const shotsHtml = shots.map(s => '<div class="shot-view-item"><img src="' + s + '" alt="Скриншот"></div>').join('');
+
+            document.getElementById('detail-card').innerHTML =
+                '<div class="detail-header">' +
+                    '<div class="app-icon" style="width:64px; height:64px; border-radius:16px;">' + iconHtml + '</div>' +
+                    '<div style="flex:1; min-width:0;">' +
+                        '<h2 style="margin:0 0 3px 0;">' + p.name + '</h2>' +
+                        '<div class="app-meta">' + p.category + ' • Версия ' + p.version + ' • ' + p.status + '</div>' +
+                    '</div>' +
+                '</div>' +
+                (shotsHtml ? '<div class="shots-view">' + shotsHtml + '</div>' : '') +
+                '<p style="color:var(--text-secondary); font-size:0.9rem; margin-bottom:10px;">' + p.about + '</p>' +
+                '<div class="app-meta" style="margin-bottom:14px;">Файл: ' + (p.fileName || 'не загружен') + '</div>' +
+                '<div class="btn-row" style="margin-top:0;">' +
+                    '<button type="button" class="btn btn-secondary btn-sm" id="edit-proj-btn">Изменить</button>' +
+                    '<button type="button" class="btn btn-danger btn-sm" id="del-proj-btn">Удалить</button>' +
+                '</div>';
+
+            document.getElementById('v-version').value = '';
+            document.getElementById('v-status').value = p.status || 'Релиз';
+            document.getElementById('v-notes').value = '';
+
+            document.getElementById('releases-list').innerHTML = (p.releases || []).map(r =>
+                '<div class="release-item">' +
+                    '<div class="release-top"><span>' + r.version + ' (' + r.status + ')</span><span class="release-sub">' + (r.date || '') + '</span></div>' +
+                    '<div class="release-sub">Файл: ' + (r.fileName || 'нет') + (r.notes && r.notes.length ? ' • ' + r.notes.join(', ') : '') + '</div>' +
+                '</div>'
+            ).join('') || '<div class="app-meta">Версий пока нет</div>';
+
+            setView('detail');
+        }
+
+        document.getElementById('pick-icon-btn').addEventListener('click', () => document.getElementById('icon-input').click());
+        document.getElementById('icon-input').addEventListener('change', async e => {
+            const f = e.target.files[0];
+            if (!f) return;
+            try {
+                iconDataUrl = await compressImageFile(f, 512, 0.85);
+                renderIconPick();
+                showToast('Иконка выбрана');
+            } catch (err) {
+                showToast('Ошибка иконки');
+            }
+            e.target.value = '';
+        });
+        document.getElementById('clear-icon-btn').addEventListener('click', () => {
+            iconDataUrl = '';
+            renderIconPick();
+        });
+
+        document.getElementById('pick-shots-btn').addEventListener('click', () => {
+            if (shotsDataUrls.length >= 3) {
+                showToast('Максимум 3 скриншота');
+                return;
+            }
+            document.getElementById('shots-input').click();
+        });
+        document.getElementById('shots-input').addEventListener('change', async e => {
+            const files = Array.from(e.target.files || []);
+            let added = 0;
+            for (const f of files) {
+                if (shotsDataUrls.length >= 3) break;
+                try {
+                    const compressed = await compressImageFile(f, 1080, 0.8);
+                    shotsDataUrls.push(compressed);
+                    added++;
+                } catch (err) {}
+            }
+            renderShotsPick();
+            if (added > 0) showToast('Добавлено скриншотов: ' + added);
+            e.target.value = '';
+        });
+        document.getElementById('clear-shots-btn').addEventListener('click', () => {
+            shotsDataUrls = [];
+            renderShotsPick();
+        });
+        document.getElementById('shots-grid').addEventListener('click', e => {
+            const btn = e.target.closest('.remove-shot');
+            if (!btn) return;
+            shotsDataUrls.splice(Number(btn.dataset.idx), 1);
+            renderShotsPick();
+        });
+
+        document.getElementById('pick-project-file-btn').addEventListener('click', () => document.getElementById('project-file-input').click());
+        document.getElementById('project-file-input').addEventListener('change', e => {
+            const f = e.target.files[0];
+            if (!f) return;
+            pendingProjectFile = f;
+            document.getElementById('project-file-label').textContent = f.name;
+            e.target.value = '';
+        });
+
+        document.getElementById('pick-version-file-btn').addEventListener('click', () => document.getElementById('version-file-input').click());
+        document.getElementById('version-file-input').addEventListener('change', e => {
+            const f = e.target.files[0];
+            if (!f) return;
+            pendingVersionFile = f;
+            document.getElementById('version-file-label').textContent = f.name;
+            e.target.value = '';
+        });
+
+        async function handleProjectSubmit() {
+            if (isSubmittingProject) return;
+            const name = document.getElementById('p-name').value.trim();
+            const about = document.getElementById('p-about').value.trim();
+            if (!name) {
+                showToast('Введите название проекта');
+                return;
+            }
+            if (!about) {
+                showToast('Введите описание проекта');
+                return;
+            }
+
+            const submitBtn = document.getElementById('submit-project-btn');
+            isSubmittingProject = true;
+            submitBtn.disabled = true;
+
+            try {
+                const editId = document.getElementById('edit-id').value;
+                const category = document.getElementById('p-category').value;
+                const version = document.getElementById('p-version').value.trim() || 'v1.0';
+                const status = document.getElementById('p-status').value.trim() || 'Релиз';
+                const whatsNew = document.getElementById('p-news').value.split('\n').map(s => s.trim()).filter(Boolean);
+                if (!whatsNew.length) whatsNew.push('Первый релиз.');
+
+                const existing = editId ? projects.find(x => x.id === editId) : null;
+                const projId = existing ? existing.id : ('proj_' + Date.now());
+
+                let fileName = existing ? existing.fileName : '';
+                let fileUrl = existing ? existing.fileUrl : '';
+
+                if (pendingProjectFile) {
+                    fileName = pendingProjectFile.name;
+                    const safeName = fileName.replace(/[^a-zA-Z0-9._-]/g, '_');
+                    const repoPath = GH_FILES_DIR + '/' + projId + '/' + version + '/' + safeName;
+                    setStatus('Загрузка файла ' + fileName + ' в ' + repoPath + '...');
+                    const b64 = await readFileBase64(pendingProjectFile);
+                    await ghPutFile(repoPath, b64, 'Upload ' + name + ' ' + version);
+                    fileUrl = 'https://raw.githubusercontent.com/' + GH_OWNER + '/' + GH_REPO + '/' + GH_BRANCH + '/' + repoPath;
+                }
+
+                const mediaBase = GH_FILES_DIR + '/' + projId + '/' + version + '/media';
+                let publicIconUrl = iconDataUrl;
+                if (GH_TOKEN && iconDataUrl.startsWith('data:')) {
+                    setStatus('Загрузка иконки проекта...');
+                    publicIconUrl = await uploadImageDataUrl(iconDataUrl, mediaBase + '/icon.jpg', 'Upload project icon ' + name);
+                }
+                const publicShots = [];
+                for (let i = 0; i < shotsDataUrls.slice(0, 3).length; i++) {
+                    const shot = shotsDataUrls[i];
+                    if (!shot) continue;
+                    publicShots.push(GH_TOKEN
+                        ? await uploadImageDataUrl(shot, mediaBase + '/screenshot-' + (i + 1) + '.jpg', 'Upload screenshot ' + name)
+                        : shot);
+                }
+
+                const record = {
+                    id: projId,
+                    name,
+                    category,
+                    version,
+                    status,
+                    iconUrl: publicIconUrl,
+                    screenshots: publicShots,
+                    fileName,
+                    fileUrl,
+                    about,
+                    whatsNew,
+                    releases: existing && Array.isArray(existing.releases)
+                        ? existing.releases
+                        : [{ version, status, date: new Date().toISOString().slice(0, 10), fileName, fileUrl, notes: whatsNew }],
+                    updated: new Date().toISOString().slice(0, 10)
+                };
+
+                if (existing) {
+                    const idx = projects.findIndex(x => x.id === projId);
+                    projects[idx] = record;
+                } else {
+                    projects.unshift(record);
+                }
+
+                saveLocalProjects();
+                renderProjectsList();
+                setView('home');
+                await syncToGitHub();
+            } catch (err) {
+                setStatus('Ошибка сохранения проекта: ' + err.message);
+                showToast('Ошибка сохранения');
+            } finally {
+                isSubmittingProject = false;
+                submitBtn.disabled = false;
+            }
+        }
+
+        document.getElementById('project-form').addEventListener('submit', e => {
+            e.preventDefault();
+            handleProjectSubmit();
+        });
+        document.getElementById('submit-project-btn').addEventListener('click', handleProjectSubmit);
+
+        async function handleVersionSubmit() {
+            if (isSubmittingVersion) return;
+            const p = projects.find(x => x.id === currentId);
+            if (!p) return;
+
+            const newVer = document.getElementById('v-version').value.trim();
+            if (!newVer) {
+                showToast('Введите номер версии');
+                return;
+            }
+            if (!pendingVersionFile) {
+                showToast('Выбери файл новой версии');
+                return;
+            }
+
+            const submitBtn = document.getElementById('submit-version-btn');
+            isSubmittingVersion = true;
+            submitBtn.disabled = true;
+
+            try {
+                const newStatus = document.getElementById('v-status').value.trim() || 'Релиз';
+                const notes = document.getElementById('v-notes').value.split('\n').map(s => s.trim()).filter(Boolean);
+                const finalNotes = notes.length ? notes : ['Версия ' + newVer];
+
+                const fileName = pendingVersionFile.name;
+                const safeName = fileName.replace(/[^a-zA-Z0-9._-]/g, '_');
+                const repoPath = GH_FILES_DIR + '/' + p.id + '/' + newVer + '/' + safeName;
+                setStatus('Загрузка версии ' + newVer + ' (' + fileName + ') в ' + repoPath + '...');
+                const b64 = await readFileBase64(pendingVersionFile);
+                await ghPutFile(repoPath, b64, 'Release ' + p.name + ' ' + newVer);
+                const fileUrl = 'https://raw.githubusercontent.com/' + GH_OWNER + '/' + GH_REPO + '/' + GH_BRANCH + '/' + repoPath;
+
+                p.version = newVer;
+                p.status = newStatus;
+                p.fileName = fileName;
+                p.fileUrl = fileUrl;
+                p.whatsNew = finalNotes;
+                p.updated = new Date().toISOString().slice(0, 10);
+                p.releases = p.releases || [];
+                p.releases.unshift({
+                    version: newVer,
+                    status: newStatus,
+                    date: p.updated,
+                    fileName,
+                    fileUrl,
+                    notes: finalNotes
+                });
+
+                saveLocalProjects();
+                renderProjectsList();
+                openDetail(p.id);
+                await syncToGitHub();
+            } catch (err) {
+                setStatus('Ошибка добавления версии: ' + err.message);
+                showToast('Ошибка версии');
+            } finally {
+                isSubmittingVersion = false;
+                submitBtn.disabled = false;
+            }
+        }
+
+        document.getElementById('version-form').addEventListener('submit', e => {
+            e.preventDefault();
+            handleVersionSubmit();
+        });
+        document.getElementById('submit-version-btn').addEventListener('click', handleVersionSubmit);
+
+        document.getElementById('detail-card').addEventListener('click', async e => {
+            const p = projects.find(x => x.id === currentId);
+            if (!p) return;
+
+            if (e.target.id === 'edit-proj-btn') {
+                openForm(p);
+            } else if (e.target.id === 'del-proj-btn') {
+                projects = projects.filter(x => x.id !== p.id);
+                saveLocalProjects();
+                renderProjectsList();
+                currentId = null;
+                setView('home');
+                await syncToGitHub();
+            }
+        });
+
+        document.getElementById('open-add-btn').addEventListener('click', () => openForm(null));
+        document.getElementById('back-from-form-btn').addEventListener('click', () => setView('home'));
+        document.getElementById('back-from-detail-btn').addEventListener('click', () => setView('home'));
+
+        const searchInput = document.getElementById('search-input');
+        const clearSearchBtn = document.getElementById('clear-search-btn');
+        searchInput.addEventListener('input', () => {
+            clearSearchBtn.classList.toggle('visible', searchInput.value.trim().length > 0);
+            renderProjectsList();
+        });
+        searchInput.addEventListener('keyup', () => {
+            clearSearchBtn.classList.toggle('visible', searchInput.value.trim().length > 0);
+            renderProjectsList();
+        });
+        clearSearchBtn.addEventListener('click', () => {
+            searchInput.value = '';
+            clearSearchBtn.classList.remove('visible');
+            renderProjectsList();
+        });
+
+        document.getElementById('projects-list').addEventListener('click', e => {
+            const item = e.target.closest('.project-item');
+            if (item) openDetail(item.dataset.id);
+        });
+
+        renderProjectsList();
+        pullFromGitHub();
+    </script>
+</body>
+</html>
