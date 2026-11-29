@@ -68,7 +68,7 @@
                 <button type="button" id="clear-btn" class="clear-search" title="Очистить">&times;</button>
             </div>
             <div class="chips-row" id="category-chips"></div>
-            <div class="results-count" id="results-count">Найдено: 1</div>
+            <div class="results-count" id="results-count">Найдено: 0</div>
             <div class="app-list" id="app-list"></div>
         </main>
 
@@ -80,7 +80,7 @@
 
     <script>
         const categories = ["Инструменты","Модификации","Утилиты","Игры и форки","Текстуры и шейдеры","Клиенты и лаунчеры","Оптимизация","Скрипты и плагины","Другое"];
-        const apps = [{"id":"proj_1795955806816","name":"ApkTrial","category":"Инструменты","version":"v1.0","status":"релиз","iconUrl":"https://raw.githubusercontent.com/niocomjvjg-afk/Danstudios/main/releases/proj_1795955806816/v1.0/media/icon.jpg","screenshots":[],"fileName":"ApkTrial.apk","fileUrl":"https://raw.githubusercontent.com/niocomjvjg-afk/Danstudios/main/releases/proj_1795955806816/v1.0/ApkTrial.apk","about":"ApkTrial сборка апк","whatsNew":["сборка апк"],"releases":[{"version":"v1.0","status":"релиз","date":"2026-11-29","fileName":"ApkTrial.apk","fileUrl":"https://raw.githubusercontent.com/niocomjvjg-afk/Danstudios/main/releases/proj_1795955806816/v1.0/ApkTrial.apk","notes":["сборка апк"]}],"updated":"2026-11-29"}];
+        const apps = [];
         let currentCategory = 'all';
 
         const chipsContainer = document.getElementById('category-chips');
