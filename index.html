@@ -1,0 +1,925 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DanStudios</title>
+    <style>
+        :root {
+            --bg: #0c0e14;
+            --surface: #141822;
+            --surface-2: #1b202e;
+            --surface-hover: #222839;
+            --text: #eef1f6;
+            --text-secondary: #8f98ad;
+            --accent: #5b8def;
+            --accent-soft: rgba(91, 141, 239, 0.14);
+            --border: rgba(255, 255, 255, 0.08);
+            --border-hover: rgba(255, 255, 255, 0.18);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.5;
+            padding: 18px 16px 64px;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        @keyframes fadeUp {
+            from {
+                opacity: 0;
+                transform: translate3d(0, 8px, 0);
+            }
+            to {
+                opacity: 1;
+                transform: translate3d(0, 0, 0);
+            }
+        }
+
+        header {
+            padding: 18px 20px;
+            border-radius: 18px;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            margin-bottom: 14px;
+            animation: fadeUp 0.28s ease both;
+        }
+
+        header h1 {
+            font-size: 1.56rem;
+            font-weight: 750;
+            letter-spacing: -0.02em;
+            color: var(--text);
+        }
+
+        header p {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+            margin-top: 4px;
+        }
+
+        .search-bar {
+            position: relative;
+            margin-bottom: 12px;
+        }
+
+        .search-input {
+            width: 100%;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 12px 42px 12px 16px;
+            color: var(--text);
+            font-size: 0.95rem;
+            outline: none;
+            transition: border-color 0.16s ease, background-color 0.16s ease;
+        }
+
+        .search-input::-webkit-search-cancel-button {
+            -webkit-appearance: none;
+            appearance: none;
+        }
+
+        .search-input::placeholder {
+            color: #6b7387;
+        }
+
+        .search-input:focus {
+            border-color: var(--accent);
+            background: var(--surface-2);
+        }
+
+        .clear-search {
+            position: absolute;
+            right: 10px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: rgba(255, 255, 255, 0.08);
+            border: none;
+            color: var(--text);
+            width: 26px;
+            height: 26px;
+            border-radius: 50%;
+            font-size: 1rem;
+            cursor: pointer;
+            display: none;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .clear-search.visible {
+            display: inline-flex;
+        }
+
+        .chips-row {
+            display: flex;
+            gap: 8px;
+            overflow-x: auto;
+            padding: 2px 0 10px;
+            margin-bottom: 8px;
+            scrollbar-width: none;
+        }
+
+        .chips-row::-webkit-scrollbar {
+            display: none;
+        }
+
+        .chip {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            color: var(--text-secondary);
+            border-radius: 12px;
+            padding: 7px 14px;
+            font-size: 0.84rem;
+            font-weight: 600;
+            cursor: pointer;
+            white-space: nowrap;
+            transition: background-color 0.16s ease, color 0.16s ease, border-color 0.16s ease, transform 0.16s ease;
+        }
+
+        .chip:hover {
+            background: var(--surface-hover);
+            color: var(--text);
+        }
+
+        .chip:active {
+            transform: scale(0.97);
+        }
+
+        .chip.active {
+            background: var(--accent-soft);
+            border-color: var(--accent);
+            color: var(--text);
+        }
+
+        .results-count {
+            font-size: 0.84rem;
+            color: var(--text-secondary);
+            margin-bottom: 10px;
+            padding: 0 2px;
+        }
+
+        .app-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .app-item {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 13px 14px;
+            cursor: pointer;
+            animation: fadeUp 0.25s ease both;
+            animation-delay: calc(var(--i, 0) * 25ms);
+            transition: transform 0.16s ease, border-color 0.16s ease, background-color 0.16s ease;
+        }
+
+        .app-item:hover {
+            transform: translate3d(0, -2px, 0);
+            border-color: var(--border-hover);
+            background: var(--surface-2);
+        }
+
+        .app-item:active {
+            transform: scale(0.99);
+        }
+
+        .app-icon {
+            width: 58px;
+            height: 58px;
+            border-radius: 14px;
+            background: var(--surface-2);
+            border: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            flex-shrink: 0;
+            color: var(--text-secondary);
+            font-size: 0.72rem;
+            font-weight: 700;
+            transition: transform 0.18s ease;
+        }
+
+        .app-item:hover .app-icon {
+            transform: scale(1.04);
+        }
+
+        .app-icon img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+
+        .app-info {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .app-name {
+            font-size: 1.03rem;
+            font-weight: 700;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            margin-bottom: 2px;
+        }
+
+        .app-meta {
+            font-size: 0.82rem;
+            color: var(--text-secondary);
+        }
+
+        .app-sub-note {
+            display: inline-block;
+            font-size: 0.74rem;
+            color: var(--text-secondary);
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--border);
+            padding: 1px 8px;
+            border-radius: 8px;
+            margin-top: 4px;
+            max-width: 100%;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .app-action-pill {
+            background: var(--accent-soft);
+            color: #9ec0ff;
+            border: 1px solid rgba(91, 141, 239, 0.32);
+            border-radius: 11px;
+            padding: 5px 11px;
+            font-size: 0.78rem;
+            font-weight: 700;
+            flex-shrink: 0;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 36px 18px;
+            color: var(--text-secondary);
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        #app-page {
+            animation: fadeUp 0.24s ease both;
+        }
+
+        .back-btn {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            color: var(--text);
+            font-size: 0.9rem;
+            font-weight: 600;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 8px 14px;
+            border-radius: 12px;
+            margin-bottom: 14px;
+            transition: background-color 0.16s ease, border-color 0.16s ease, transform 0.16s ease;
+        }
+
+        .back-btn:hover {
+            background: var(--surface-2);
+            border-color: var(--border-hover);
+            transform: translateX(-2px);
+        }
+
+        .store-header {
+            display: flex;
+            gap: 14px;
+            align-items: center;
+            margin-bottom: 14px;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 18px;
+            padding: 16px;
+        }
+
+        .store-icon {
+            width: 76px;
+            height: 76px;
+            border-radius: 18px;
+            background: var(--surface-2);
+            border: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            flex-shrink: 0;
+            color: var(--text-secondary);
+            font-size: 0.76rem;
+            font-weight: 700;
+        }
+
+        .store-icon img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+
+        .store-title-box h2 {
+            font-size: 1.44rem;
+            font-weight: 800;
+            line-height: 1.2;
+            margin-bottom: 4px;
+        }
+
+        .store-sub {
+            color: var(--text-secondary);
+            font-size: 0.88rem;
+        }
+
+        .status-note-banner {
+            display: inline-block;
+            margin-top: 6px;
+            font-size: 0.76rem;
+            color: var(--text);
+            background: var(--accent-soft);
+            border: 1px solid rgba(91, 141, 239, 0.3);
+            padding: 2px 10px;
+            border-radius: 9px;
+        }
+
+        .meta-pills {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 14px;
+        }
+
+        .meta-pill {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 11px;
+            padding: 5px 11px;
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+        }
+
+        .meta-pill strong {
+            color: var(--text);
+        }
+
+        .btn-install-full {
+            display: block;
+            width: 100%;
+            background: var(--accent);
+            color: #ffffff;
+            text-align: center;
+            padding: 13px 16px;
+            border-radius: 14px;
+            font-size: 0.96rem;
+            font-weight: 700;
+            text-decoration: none;
+            border: none;
+            cursor: pointer;
+            margin-bottom: 16px;
+            transition: opacity 0.16s ease, transform 0.16s ease;
+        }
+
+        .btn-install-full:hover:not(.btn-disabled) {
+            opacity: 0.92;
+            transform: translateY(-1px);
+        }
+
+        .btn-disabled {
+            background: var(--surface-2);
+            color: var(--text-secondary);
+            cursor: default;
+        }
+
+        .screenshots {
+            display: flex;
+            gap: 10px;
+            overflow-x: auto;
+            padding: 2px 0 10px;
+            margin-bottom: 14px;
+        }
+
+        .shot {
+            min-width: 156px;
+            height: 256px;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--text-secondary);
+            font-size: 0.8rem;
+            text-align: center;
+            padding: 8px;
+            flex-shrink: 0;
+            overflow: hidden;
+            cursor: zoom-in;
+            transition: transform 0.16s ease, border-color 0.16s ease;
+        }
+
+        .shot:hover {
+            transform: translateY(-2px);
+            border-color: var(--border-hover);
+        }
+
+        .shot img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+
+        .store-section {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 15px;
+            margin-bottom: 12px;
+        }
+
+        .store-section h3 {
+            font-size: 1rem;
+            margin-bottom: 7px;
+        }
+
+        .store-section p,
+        .store-section li {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+        }
+
+        .store-section ul {
+            padding-left: 18px;
+            margin-top: 6px;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .req-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 8px;
+        }
+
+        .req-tag {
+            background: var(--surface-2);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 4px 10px;
+            font-size: 0.8rem;
+            color: var(--text);
+        }
+
+        /* Lightbox фотопросмотр */
+        .lightbox {
+            position: fixed;
+            inset: 0;
+            background: rgba(8, 10, 15, 0.92);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+            z-index: 200;
+        }
+
+        .lightbox.open {
+            display: flex;
+            animation: fadeUp 0.18s ease both;
+        }
+
+        .lightbox img {
+            max-width: 100%;
+            max-height: 86vh;
+            border-radius: 14px;
+            object-fit: contain;
+            box-shadow: 0 18px 48px rgba(0, 0, 0, 0.65);
+        }
+
+        .lightbox-close {
+            position: fixed;
+            top: 16px;
+            right: 16px;
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            border: 1px solid var(--border-hover);
+            background: var(--surface-2);
+            color: var(--text);
+            font-size: 1.3rem;
+            line-height: 1;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                animation-duration: 0.01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.01ms !important;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header id="main-header">
+            <h1>DanStudios</h1>
+            <p>Приложения, моды, утилиты и экспериментальные сборки</p>
+        </header>
+
+        <main id="store-home">
+            <div class="search-bar">
+                <input type="search" id="search-input" class="search-input" placeholder="Поиск по названию, категории или описанию..." autocomplete="off">
+                <button type="button" id="clear-btn" class="clear-search" title="Очистить">&times;</button>
+            </div>
+            <div class="chips-row" id="category-chips"></div>
+            <div class="results-count" id="results-count">Найдено: 0</div>
+            <div class="app-list" id="app-list"></div>
+        </main>
+
+        <section id="app-page" class="hidden">
+            <button type="button" class="back-btn" id="back-btn">&larr; Назад в каталог</button>
+            <div id="app-page-content"></div>
+        </section>
+    </div>
+
+    <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Просмотр фото">
+        <button type="button" class="lightbox-close" id="lightbox-close" title="Закрыть">&times;</button>
+        <img id="lightbox-img" src="" alt="Полноразмерное фото">
+    </div>
+
+    <script>
+        (function() {
+            const GH_OWNER = 'niocomjvjg-afk';
+            const GH_REPO = 'Danstudios';
+            const GH_BRANCH = 'main';
+            const GH_CATALOG_PATH = 'data/catalog.json';
+            const STORAGE_KEY = 'danstudios_site_catalog_cache_v1';
+
+            const CATEGORIES = [
+                'Инструменты', 'Модификации', 'Утилиты', 'Игры и форки',
+                'Текстуры и шейдеры', 'Клиенты и лаунчеры', 'Оптимизация',
+                'Скрипты и плагины', 'Другое'
+            ];
+
+            const fallbackProjects = [
+                {
+                    id: 'apktrial',
+                    name: 'ApkTrial',
+                    category: 'Инструменты',
+                    version: '1.1',
+                    status: 'В разработке',
+                    statusNote: 'Активная сборка',
+                    requirements: ['Android 8+', 'ARM64'],
+                    iconUrl: '',
+                    screenshots: [],
+                    fileName: '',
+                    fileUrl: '',
+                    about: 'Инструмент для сборки, разбора и модификации APK-пакетов.',
+                    whatsNew: ['Подготовка релиза 1.1.', 'Улучшенный интерфейс каталога.'],
+                    updated: '2026-11-29'
+                },
+                {
+                    id: 'bedrock-fork',
+                    name: 'Форк Minecraft Bedrock',
+                    category: 'Игры и форки',
+                    version: 'Dev',
+                    status: 'В процессе',
+                    statusNote: 'Тест рендера',
+                    requirements: ['Android 10+', 'OpenGL ES 3.2'],
+                    iconUrl: '',
+                    screenshots: [],
+                    fileName: '',
+                    fileUrl: '',
+                    about: 'Кастомный форк Minecraft Bedrock с упором на оптимизацию и стабильность.',
+                    whatsNew: ['Работа над сборкой.', 'Оптимизация кадров.'],
+                    updated: '2026-11-29'
+                },
+                {
+                    id: 'modscrafttrial',
+                    name: 'ModsCraftTrial',
+                    category: 'Утилиты',
+                    version: 'Архив',
+                    status: 'На паузе',
+                    requirements: ['Java / Android'],
+                    iconUrl: '',
+                    screenshots: [],
+                    fileName: '',
+                    fileUrl: '',
+                    about: 'Утилита для работы с модами и ресурсами.',
+                    whatsNew: ['На паузе.'],
+                    updated: '2026-11-29'
+                }
+            ];
+
+            function isValidImageUrl(url) {
+                if (!url || typeof url !== 'string') return false;
+                const u = url.trim();
+                if (!u) return false;
+                if (u.startsWith('data:image/')) return true;
+                if (u.startsWith('blob:')) return true;
+                if (u.startsWith('http://') || u.startsWith('https://')) return true;
+                if (u.startsWith('./') || u.startsWith('../') || u.startsWith('/')) return true;
+                return !u.includes(' ') && (u.includes('/') || /\.(png|jpe?g|webp|gif|svg|avif)(\?.*)?$/i.test(u));
+            }
+
+            function resolveImageUrl(url) {
+                if (!url || typeof url !== 'string') return '';
+                const u = url.trim();
+                if (!u) return '';
+                if (u.startsWith('data:image/') || u.startsWith('blob:') || u.startsWith('http://') || u.startsWith('https://')) {
+                    return u;
+                }
+                if (u.startsWith('github.com/')) {
+                    return 'https://raw.githubusercontent.com/' + u.slice('github.com/'.length).replace('/blob/', '/');
+                }
+                if (u.includes('raw.githubusercontent.com') || u.includes('jsdelivr.net')) {
+                    return u;
+                }
+                return u.replace(/^\.\//, '');
+            }
+
+            function renderIconHtml(rawUrl, altText) {
+                const src = resolveImageUrl(rawUrl);
+                if (!src || !isValidImageUrl(src)) {
+                    return '<span>APP</span>';
+                }
+                return '<img src="' + src + '" alt="' + (altText || 'Иконка') + '" loading="lazy" decoding="async" onerror="this.parentElement.innerHTML=\'<span>APP</span>\';">';
+            }
+
+            function renderShotHtml(rawUrl, index) {
+                const src = resolveImageUrl(rawUrl);
+                if (!src || !isValidImageUrl(src)) return '';
+                return '<div class="shot" data-full="' + src.replace(/"/g, '&quot;') + '"><img src="' + src + '" alt="Скриншот ' + (index + 1) + '" loading="lazy" decoding="async" onerror="this.parentElement.outerHTML=\'<div class=\\\'shot\\\'>Ошибка загрузки фото</div>\';"></div>';
+            }
+
+            function loadCached() {
+                try {
+                    const raw = localStorage.getItem(STORAGE_KEY);
+                    if (raw) {
+                        const parsed = JSON.parse(raw);
+                        if (Array.isArray(parsed) && parsed.length) return parsed;
+                    }
+                } catch (e) {}
+                return fallbackProjects;
+            }
+
+            function saveCached(list) {
+                try {
+                    localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
+                } catch (e) {}
+            }
+
+            let apps = loadCached();
+            let currentCategory = 'all';
+
+            const chipsContainer = document.getElementById('category-chips');
+            chipsContainer.innerHTML = '<button type="button" class="chip active" data-cat="all">Все</button>' +
+                CATEGORIES.map(c => '<button type="button" class="chip" data-cat="' + c + '">' + c + '</button>').join('');
+
+            const searchInput = document.getElementById('search-input');
+            const clearBtn = document.getElementById('clear-btn');
+            const appListEl = document.getElementById('app-list');
+            const countEl = document.getElementById('results-count');
+            const lightbox = document.getElementById('lightbox');
+            const lightboxImg = document.getElementById('lightbox-img');
+            const lightboxClose = document.getElementById('lightbox-close');
+
+            function openLightbox(src) {
+                if (!src) return;
+                lightboxImg.src = src;
+                lightbox.classList.add('open');
+            }
+
+            function closeLightbox() {
+                lightbox.classList.remove('open');
+                lightboxImg.src = '';
+            }
+
+            lightboxClose.addEventListener('click', closeLightbox);
+            lightbox.addEventListener('click', e => {
+                if (e.target === lightbox) closeLightbox();
+            });
+            document.addEventListener('keydown', e => {
+                if (e.key === 'Escape' && lightbox.classList.contains('open')) closeLightbox();
+            });
+
+            function handleSearch() {
+                clearBtn.classList.toggle('visible', searchInput.value.trim().length > 0);
+                renderList();
+            }
+
+            function clearSearch() {
+                searchInput.value = '';
+                clearBtn.classList.remove('visible');
+                renderList();
+            }
+
+            function setCategory(cat) {
+                currentCategory = cat;
+                document.querySelectorAll('.chip').forEach(c => c.classList.toggle('active', c.dataset.cat === cat));
+                renderList();
+            }
+
+            function normalizeText(val) {
+                if (Array.isArray(val)) return val.join(' ').toLowerCase();
+                return String(val || '').toLowerCase();
+            }
+
+            function matchesTerm(app, term) {
+                const t = term.trim().toLowerCase();
+                if (!t) return true;
+                const fields = [
+                    app.name,
+                    app.id,
+                    app.category,
+                    app.categories,
+                    app.version,
+                    app.status,
+                    app.statusNote,
+                    app.about,
+                    app.whatsNew,
+                    app.requirements
+                ];
+                return fields.some(f => normalizeText(f).includes(t));
+            }
+
+            function renderList() {
+                const rawQ = searchInput.value.trim().toLowerCase();
+                const terms = rawQ
+                    ? rawQ.split(/[,;\n]+|\s+(?:и|или|and|or)\s+/i).map(x => x.trim()).filter(Boolean)
+                    : [];
+
+                const filtered = apps.filter(app => {
+                    const appCats = Array.isArray(app.categories) && app.categories.length
+                        ? app.categories
+                        : (app.category ? [app.category] : []);
+                    if (currentCategory !== 'all' && !appCats.includes(currentCategory)) return false;
+                    if (!terms.length) return true;
+                    return terms.some(term => matchesTerm(app, term));
+                });
+
+                countEl.textContent = 'Найдено: ' + filtered.length;
+                if (filtered.length === 0) {
+                    appListEl.innerHTML = '<div class="empty-state">Ничего не найдено</div>';
+                    return;
+                }
+
+                appListEl.innerHTML = filtered.map((app, idx) => {
+                    const catLabel = (Array.isArray(app.categories) && app.categories.length)
+                        ? app.categories.join(', ')
+                        : (app.category || 'Проект');
+                    const iconHtml = renderIconHtml(app.iconUrl, app.name);
+                    const noteHtml = app.statusNote ? '<div class="app-sub-note">' + app.statusNote + '</div>' : '';
+                    const statusText = app.status ? (' • ' + app.status) : '';
+                    const delayIdx = Math.min(idx, 10);
+                    return '<div class="app-item" style="--i:' + delayIdx + ';" data-id="' + app.id + '">' +
+                        '<div class="app-icon">' + iconHtml + '</div>' +
+                        '<div class="app-info">' +
+                            '<div class="app-name">' + (app.name || 'Без названия') + '</div>' +
+                            '<div class="app-meta">' + catLabel + statusText + '</div>' +
+                            noteHtml +
+                        '</div>' +
+                        '<div class="app-action-pill">' + (app.version || '-') + '</div>' +
+                    '</div>';
+                }).join('');
+            }
+
+            function openApp(id) {
+                const app = apps.find(a => a.id === id);
+                if (!app) return;
+
+                const iconHtml = renderIconHtml(app.iconUrl, app.name);
+                const pageCatLabel = (Array.isArray(app.categories) && app.categories.length)
+                    ? app.categories.join(', ')
+                    : (app.category || 'Проект');
+                const shots = (Array.isArray(app.screenshots) ? app.screenshots : [])
+                    .filter(Boolean)
+                    .map((s, idx) => renderShotHtml(s, idx))
+                    .filter(Boolean);
+                const shotsHtml = shots.length
+                    ? shots.join('')
+                    : '<div class="shot">Нет скриншотов</div>';
+
+                const newsList = Array.isArray(app.whatsNew) && app.whatsNew.length
+                    ? app.whatsNew
+                    : ['Нет записей об изменениях.'];
+                const newsHtml = newsList.map(n => '<li>' + n + '</li>').join('');
+
+                const noteBanner = app.statusNote ? '<div class="status-note-banner">' + app.statusNote + '</div>' : '';
+                const reqs = Array.isArray(app.requirements) ? app.requirements.filter(Boolean) : [];
+                const reqSection = reqs.length
+                    ? '<div class="store-section"><h3>Требования и платформа</h3><div class="req-tags">' + reqs.map(r => '<span class="req-tag">' + r + '</span>').join('') + '</div></div>'
+                    : '';
+
+                const btnHtml = app.fileUrl
+                    ? '<a href="' + app.fileUrl + '" class="btn-install-full" download="' + (app.fileName || '') + '" target="_blank" rel="noopener">Скачать • ' + (app.version || '') + '</a>'
+                    : '<button type="button" class="btn-install-full btn-disabled" disabled>Файл пока не загружен</button>';
+
+                const pageContent = document.getElementById('app-page-content');
+                pageContent.innerHTML =
+                    '<div class="store-header">' +
+                        '<div class="store-icon">' + iconHtml + '</div>' +
+                        '<div class="store-title-box">' +
+                            '<h2>' + (app.name || 'Без названия') + '</h2>' +
+                            '<div class="store-sub">' + pageCatLabel + '</div>' +
+                            noteBanner +
+                        '</div>' +
+                    '</div>' +
+                    '<div class="meta-pills">' +
+                        '<div class="meta-pill">Версия: <strong>' + (app.version || '-') + '</strong></div>' +
+                        '<div class="meta-pill">Статус: <strong>' + (app.status || '-') + '</strong></div>' +
+                        (app.updated ? '<div class="meta-pill">Обновлено: <strong>' + app.updated + '</strong></div>' : '') +
+                    '</div>' +
+                    btnHtml +
+                    '<div class="screenshots">' + shotsHtml + '</div>' +
+                    '<div class="store-section"><h3>Описание</h3><p>' + (app.about || 'Описание отсутствует.') + '</p></div>' +
+                    reqSection +
+                    '<div class="store-section"><h3>Что нового</h3><ul>' + newsHtml + '</ul></div>';
+
+                pageContent.querySelectorAll('.shot[data-full]').forEach(el => {
+                    el.addEventListener('click', () => openLightbox(el.dataset.full));
+                });
+
+                document.getElementById('main-header').classList.add('hidden');
+                document.getElementById('store-home').classList.add('hidden');
+                document.getElementById('app-page').classList.remove('hidden');
+                window.scrollTo({ top: 0 });
+            }
+
+            function goBack() {
+                document.getElementById('app-page').classList.add('hidden');
+                document.getElementById('main-header').classList.remove('hidden');
+                document.getElementById('store-home').classList.remove('hidden');
+                renderList();
+                window.scrollTo({ top: 0 });
+            }
+
+            async function syncCatalogFromGitHub() {
+                const rawUrl = 'https://raw.githubusercontent.com/' + GH_OWNER + '/' + GH_REPO + '/' + GH_BRANCH + '/' + GH_CATALOG_PATH + '?t=' + Date.now();
+                try {
+                    const res = await fetch(rawUrl, { cache: 'no-store' });
+                    if (!res.ok) return;
+                    const json = await res.json();
+                    const list = Array.isArray(json) ? json : (Array.isArray(json.projects) ? json.projects : (Array.isArray(json.apps) ? json.apps : null));
+                    if (Array.isArray(list) && list.length) {
+                        apps = list;
+                        saveCached(list);
+                        renderList();
+                    }
+                } catch (e) {}
+            }
+
+            searchInput.addEventListener('input', handleSearch);
+            clearBtn.addEventListener('click', clearSearch);
+            chipsContainer.addEventListener('click', e => {
+                const c = e.target.closest('.chip');
+                if (c) setCategory(c.dataset.cat);
+            });
+            appListEl.addEventListener('click', e => {
+                const it = e.target.closest('.app-item');
+                if (it) openApp(it.dataset.id);
+            });
+            document.getElementById('back-btn').addEventListener('click', goBack);
+
+            renderList();
+            syncCatalogFromGitHub();
+        })();
+    </script>
+</body>
+</html>
